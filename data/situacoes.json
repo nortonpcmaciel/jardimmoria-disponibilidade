@@ -1,6 +1,6 @@
 {
   "dataset": "65ec05ebde6a052c85b76322b1b577b2ee9558474d0edc17d8d6a2dc8e6395e0",
-  "revision": 69,
+  "revision": 70,
   "updatedDate": "10/12/2026",
   "options": {
     "VENDIDO": "V",
@@ -1381,9 +1381,10 @@
       "QUADRA": 6,
       "LOTE": 9,
       "QDLT": "06-09",
-      "STATUS": "B",
-      "SITUACAO": "BLOQUEADO",
-      "id": "170"
+      "STATUS": "D",
+      "SITUACAO": "DISPONÍVEL",
+      "id": "170",
+      "updatedAt": "2026-12-10T13:52:23.155Z"
     },
     {
       "QUADRA": 6,
@@ -7396,6 +7397,16 @@
       "from": "BLOQUEADO",
       "to": "DISPONÍVEL",
       "at": "2026-12-10T13:52:14.790Z"
+    },
+    {
+      "revision": 70,
+      "objectId": "170",
+      "QDLT": "06-09",
+      "QUADRA": 6,
+      "LOTE": 9,
+      "from": "BLOQUEADO",
+      "to": "DISPONÍVEL",
+      "at": "2026-12-10T13:52:23.155Z"
     }
   ]
 }
