@@ -4,7 +4,7 @@
   const number = n => n.toLocaleString('pt-BR');
   const date = at => new Date(at).toLocaleString('pt-BR', { timeZone: 'America/Sao_Paulo' });
   const label = m => m.slice(5) + '/' + m.slice(0,4);
-  let data, result, page = 0, filteredEvents = [], loading = false;
+  let data, result, page = 0, filteredEvents = [], loading = false, editToken = '';
   function cell(row, value) { const td = document.createElement('td'); td.textContent = value; row.appendChild(td); return td; }
   function rowTo(id, values) { const row = document.createElement('tr'); values.forEach(v => cell(row, v)); $(id).appendChild(row); return row; }
   function empty(id, text, columns) { const row = rowTo(id, [text]); row.firstChild.colSpan = columns; row.firstChild.className = 'empty'; }
@@ -108,9 +108,10 @@
     renderEvents();
   }
   async function load() {
+    if (!editToken) return;
     if (loading) return; loading = true; $('refresh').disabled = true;
     try {
-      const [next,historyResponse] = await Promise.all([MoriaStore.loadPublic(),fetch('data/dashboard-historico.json?v=' + Date.now(),{cache:'no-store'})]);
+      const [next,historyResponse] = await Promise.all([MoriaStore.loadAdmin(editToken),fetch('data/dashboard-historico.json?v=' + Date.now(),{cache:'no-store'})]);
       if (!historyResponse.ok) throw new Error('Não foi possível carregar o histórico mensal publicado.');
       const monthly = await historyResponse.json();
       const validRows = monthly && Array.isArray(monthly.months) && monthly.months.every(row => /^\d{4}-\d{2}$/.test(row.month) && Number.isSafeInteger(row.sales) && row.sales >= 0 && Number.isSafeInteger(row.cancellations) && row.cancellations >= 0);
@@ -124,16 +125,47 @@
     } catch (error) { $('message').textContent = error.message + (data ? ' Exibindo a última leitura; os dados podem estar desatualizados.' : ' Clique em Atualizar dados para tentar novamente.'); $('message').className = 'error'; }
     finally { loading = false; $('refresh').disabled = false; }
   }
+  async function login() {
+    const token = $('dashboard-senha').value.trim();
+    $('dashboard-entrar').disabled = true;
+    $('dashboard-login-message').className = 'auth-message';
+    $('dashboard-login-message').textContent = 'Validando acesso no GitHub…';
+    try {
+      await MoriaStore.authenticate(token);
+      editToken = token;
+      $('dashboard-senha').value = '';
+      $('dashboard-auth').hidden = true;
+      $('dashboard-main').hidden = false;
+      await load();
+    } catch (error) {
+      editToken = '';
+      $('dashboard-login-message').textContent = error.message;
+      $('dashboard-login-message').className = 'auth-message error';
+      $('dashboard-senha').focus();
+    } finally { $('dashboard-entrar').disabled = false; }
+  }
+  function logout() {
+    editToken = ''; data = undefined; result = undefined; page = 0; filteredEvents = [];
+    $('content').hidden = true;
+    $('dashboard-main').hidden = true;
+    $('dashboard-auth').hidden = false;
+    $('dashboard-login-message').textContent = '';
+    $('dashboard-senha').focus();
+  }
   ['block','start','end'].forEach(id => $(id).addEventListener('change', () => { page = 0; render(); }));
   $('interval').addEventListener('change', () => { applyInterval(); page = 0; render(); });
   ['search','event-type'].forEach(id => $(id).addEventListener('input', () => { page = 0; if (result) renderEvents(); }));
   $('prev').onclick = () => { page--; renderEvents(); }; $('next').onclick = () => { page++; renderEvents(); };
   $('refresh').onclick = load;
+  $('dashboard-entrar').onclick = login;
+  $('dashboard-senha').addEventListener('keydown', event => { if (event.key === 'Enter') login(); });
+  $('dashboard-sair').onclick = logout;
   $('export').onclick = () => {
     const quote = v => '"' + String(v).replace(/^[=+@-]/, "'$&").replace(/"/g,'""') + '"';
     const rows = [['Data e hora (São Paulo)','Objeto','Quadra','Lote','Código','Anterior','Atual','Movimentação'], ...filteredEvents.map(e => [date(e.at),e.objectId,e.QUADRA,e.LOTE,e.QDLT,e.from,e.to,e.type])];
     const blob = new Blob(['\ufeff' + rows.map(r => r.map(quote).join(';')).join('\r\n')], { type:'text/csv;charset=utf-8' });
     const url = URL.createObjectURL(blob), a = document.createElement('a'); a.href = url; a.download = 'moria-movimentacoes-' + $('start').value + '-a-' + $('end').value + '.csv'; a.click(); setTimeout(() => URL.revokeObjectURL(url),1000);
   };
-  defaults(); load(); setInterval(() => { if (!document.hidden) load(); },30000);
+  defaults(); $('dashboard-senha').focus();
+  setInterval(() => { if (editToken && !document.hidden) load(); },30000);
 }());

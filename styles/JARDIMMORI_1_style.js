@@ -1,90 +1,97 @@
-var size = 0;
-var placement = 'point';
-function categories_JARDIMMORI_1(feature, value, size, resolution, labelText,
-                       labelFont, labelFill, bufferColor, bufferWidth,
-                       placement, textAlign, offsetX, offsetY, overflow, repeat) {
-    var valueStr = (value !== null && value !== undefined) ? value.toString() : 'default';
-    switch(valueStr) {
-        case 'B':
-            return [ new ol.style.Style({
-        stroke: new ol.style.Stroke({color: 'rgba(0,0,0,1.0)', lineDash: null, lineCap: 'butt', lineJoin: 'miter', width: 0.38}),fill: new ol.style.Fill({color: 'rgba(248,246,247,1.0)'}),
-        text: createTextStyle(feature, resolution, labelText, labelFont,
-                              labelFill, placement, bufferColor,
-                              bufferWidth, textAlign, offsetX, offsetY, overflow, repeat)
-    })];
-			break;
+var moriaSituationColors = {
+    'VENDIDO': '#F2E8D5',
+    'DISPONIVEL': '#F2E8D5',
+    'QUITADO': '#F2E8D5',
+    'BLOQUEADO': '#F2E8D5',
+    'AREA VERDE': '#A8C9A0',
+    'CASAS POPULARES': '#E5C99C'
+};
 
-        case 'D':
-            return [ new ol.style.Style({
-        stroke: new ol.style.Stroke({color: 'rgba(0,0,0,1.0)', lineDash: null, lineCap: 'butt', lineJoin: 'miter', width: 0.38}),fill: new ol.style.Fill({color: 'rgba(249,255,0,1.0)'}),
-        text: createTextStyle(feature, resolution, labelText, labelFont,
-                              labelFill, placement, bufferColor,
-                              bufferWidth, textAlign, offsetX, offsetY, overflow, repeat)
-    })];
-			break;
+function normalizeMoriaSituation(value) {
+    return String(value || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toUpperCase();
+}
 
-        case 'G':
-            return [ new ol.style.Style({
-        stroke: new ol.style.Stroke({color: 'rgba(0,0,0,1.0)', lineDash: null, lineCap: 'butt', lineJoin: 'miter', width: 0.38}),fill: new ol.style.Fill({color: 'rgba(77,175,74,1.0)'}),
-        text: createTextStyle(feature, resolution, labelText, labelFont,
-                              labelFill, placement, bufferColor,
-                              bufferWidth, textAlign, offsetX, offsetY, overflow, repeat)
-    })];
-			break;
+var moriaPolygonStyles = {};
+Object.keys(moriaSituationColors).forEach(function (situation) {
+    moriaPolygonStyles[situation] = new ol.style.Style({
+        stroke: new ol.style.Stroke({
+            color: 'rgba(82,76,68,0.82)',
+            lineCap: 'round',
+            lineJoin: 'round',
+            width: 0.75
+        }),
+        fill: new ol.style.Fill({ color: moriaSituationColors[situation] })
+    });
+});
 
-        case 'I':
-            return [ new ol.style.Style({
-        stroke: new ol.style.Stroke({color: 'rgba(0,0,0,1.0)', lineDash: null, lineCap: 'butt', lineJoin: 'miter', width: 0.38}),fill: new ol.style.Fill({color: 'rgba(253,191,111,1.0)'}),
-        text: createTextStyle(feature, resolution, labelText, labelFont,
-                              labelFill, placement, bufferColor,
-                              bufferWidth, textAlign, offsetX, offsetY, overflow, repeat)
-    })];
-			break;
+var moriaFrontMarkers = new WeakMap();
+var moriaAvailableMarkerStyles = new Map();
+var moriaLotLabelStyles = new Map();
 
-        case 'Q':
-            return [ new ol.style.Style({
-        stroke: new ol.style.Stroke({color: 'rgba(0,0,0,1.0)', lineDash: null, lineCap: 'butt', lineJoin: 'miter', width: 0.38}),fill: new ol.style.Fill({color: 'rgba(248,246,247,1.0)'}),
-        text: createTextStyle(feature, resolution, labelText, labelFont,
-                              labelFill, placement, bufferColor,
-                              bufferWidth, textAlign, offsetX, offsetY, overflow, repeat)
-    })];
-			break;
-
-        case 'V':
-            return [ new ol.style.Style({
-        stroke: new ol.style.Stroke({color: 'rgba(0,0,0,1.0)', lineDash: null, lineCap: 'butt', lineJoin: 'miter', width: 0.38}),fill: new ol.style.Fill({color: 'rgba(248,246,247,1.0)'}),
-        text: createTextStyle(feature, resolution, labelText, labelFont,
-                              labelFill, placement, bufferColor,
-                              bufferWidth, textAlign, offsetX, offsetY, overflow, repeat)
-    })];
-			break;
-    }};
-
-var style_JARDIMMORI_1 = function(feature, resolution){
-    var context = {
-        feature: feature,
-        variables: {}
-    };
-    
-    var labelText = ""; 
-    var value = feature.get("STATUS");
-    var labelFont = "13.0px \'Arial\', sans-serif";
-    var labelFill = "#323232";
-    var bufferColor = "";
-    var bufferWidth = 0;
-    var textAlign = 'left';
-    var offsetX = 8;
-    var offsetY = 3;
-    var overflow = false;
-    var repeat = 0;
-    var placement = 'point';
-    if ("" !== null) {
-        labelText = String("");
+function moriaAvailableMarkerStyle(radius) {
+    var safeRadius = Math.floor(radius * 4) / 4;
+    if (safeRadius < 0.5) return null;
+    var key = safeRadius.toFixed(2);
+    if (!moriaAvailableMarkerStyles.has(key)) {
+        var strokeWidth = Math.min(2, safeRadius * 0.35);
+        moriaAvailableMarkerStyles.set(key, new ol.style.Style({
+            geometry: function (feature) {
+                var marker = moriaFrontMarkers.get(feature);
+                return marker ? marker.geometry : null;
+            },
+            image: new ol.style.Circle({
+                radius: Math.max(0.25, safeRadius - strokeWidth / 2),
+                fill: new ol.style.Fill({ color: '#9FD8AF' }),
+                stroke: new ol.style.Stroke({ color: '#3F9564', width: strokeWidth })
+            }),
+            zIndex: 10
+        }));
     }
-    
-    var style = categories_JARDIMMORI_1(feature, value, size, resolution, labelText,
-                          labelFont, labelFill, bufferColor,
-                          bufferWidth, placement, textAlign, offsetX, offsetY, overflow, repeat);
+    return moriaAvailableMarkerStyles.get(key);
+}
 
-    return style;
+function moriaLotLabelStyle(feature, resolution) {
+    if (resolution > 0.5) return null;
+    var value = feature.get('LOTE');
+    if (value === null || value === undefined || value === '') return null;
+    var text = String(Number(value));
+    var size = moriaLotNumberFontSize(resolution);
+    var marker = moriaFrontMarkers.get(feature);
+    var rotation = marker ? marker.rotation : 0;
+    var key = text + '|' + size + '|' + rotation.toFixed(5);
+    if (!moriaLotLabelStyles.has(key)) {
+        moriaLotLabelStyles.set(key, new ol.style.Style({
+            text: new ol.style.Text({
+                text: text,
+                font: '600 ' + size + 'px Arial, sans-serif',
+                textAlign: 'center',
+                textBaseline: 'middle',
+                rotation: rotation,
+                rotateWithView: true,
+                overflow: true,
+                fill: new ol.style.Fill({ color: '#4C4740' }),
+                stroke: new ol.style.Stroke({ color: 'rgba(255,255,255,0.9)', width: 2 })
+            }),
+            zIndex: 20
+        }));
+    }
+    return moriaLotLabelStyles.get(key);
+}
+
+var style_JARDIMMORI_1 = function (feature, resolution) {
+    var situation = normalizeMoriaSituation(feature.get('SITUACAO'));
+    var polygonStyle = moriaPolygonStyles[situation] || moriaPolygonStyles.VENDIDO;
+    var styles = [polygonStyle];
+    if (situation === 'DISPONIVEL') {
+        var marker = moriaFrontMarkers.get(feature);
+        if (marker) {
+            var markerStyle = moriaAvailableMarkerStyle(Math.min(9, marker.maxRadiusMapUnits / resolution));
+            if (markerStyle) styles.push(markerStyle);
+        }
+    }
+    if (['VENDIDO', 'DISPONIVEL', 'QUITADO', 'BLOQUEADO'].includes(situation)) {
+        var labelStyle = moriaLotLabelStyle(feature, resolution);
+        if (labelStyle) styles.push(labelStyle);
+    }
+    return styles;
 };

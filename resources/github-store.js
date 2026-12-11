@@ -1,6 +1,7 @@
 (function (root) {
   'use strict';
   function createStore(config, fetcher, now = () => new Date()) {
+    const repositoryEndpoint = 'https://api.github.com/repos/' + encodeURIComponent(config.owner) + '/' + encodeURIComponent(config.repo);
     const endpoint = 'https://api.github.com/repos/' + encodeURIComponent(config.owner) + '/' +
       encodeURIComponent(config.repo) + '/contents/' + config.path.split('/').map(encodeURIComponent).join('/');
     function validate(data) {
@@ -13,6 +14,22 @@
     function headers(token) {
       return { Accept: 'application/vnd.github+json', Authorization: 'Bearer ' + token,
         'X-GitHub-Api-Version': '2022-11-28' };
+    }
+    async function authenticate(token) {
+      if (!token) throw new Error('Informe o Token de edição do GitHub.');
+      const response = await fetcher(repositoryEndpoint, { cache: 'no-store', headers: headers(token) });
+      if (!response.ok) {
+        const messages = {
+          401: 'Token inválido ou expirado.',
+          403: 'Acesso negado. Confira as permissões do token.',
+          404: 'Repositório não encontrado ou não autorizado para este token.'
+        };
+        throw new Error(messages[response.status] || 'Não foi possível validar o token no GitHub.');
+      }
+      const repository = await response.json();
+      if (!repository.permissions || repository.permissions.push !== true)
+        throw new Error('Este token não possui permissão de escrita no repositório.');
+      return true;
     }
     async function api(token, init) {
       if (!token) throw new Error('Informe o token de edição do GitHub.');
@@ -73,7 +90,7 @@
       }) });
       return { ...next, fileSha: saved.content.sha };
     }
-    return { loadPublic, loadAdmin, save };
+    return { authenticate, loadPublic, loadAdmin, save };
   }
   if (typeof module !== 'undefined' && module.exports) module.exports = { createStore };
   else root.MoriaStore = createStore(root.MORIA_GITHUB, root.fetch.bind(root));

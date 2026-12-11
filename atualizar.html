@@ -3,9 +3,11 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Atualizar situação — Jardim Moriá</title>
+  <title>Dados | Jardim Moriá</title>
+  <link rel="icon" type="image/png" href="images/logo_jardimmoria.png">
   <link rel="stylesheet" href="resources/atualizar.css">
   <link rel="stylesheet" href="resources/dashboard-nav.css">
+  <link rel="stylesheet" href="resources/auth.css">
 </head>
 <body>
   <header class="topbar">
@@ -15,11 +17,18 @@
       <nav aria-label="Páginas"><a href="index.html">Quadro</a><a href="dashboard.html">Dashboard</a></nav>
     </details>
   </header>
-  <main>
-    <h1>Atualizar situação dos objetos</h1>
+  <main id="dados-auth" class="auth-panel">
+    <section class="auth-card" aria-labelledby="dados-auth-title">
+      <h1 id="dados-auth-title">Acesso à página Dados</h1>
+      <p>Use o Token de edição do GitHub como senha. Ele permanecerá somente na memória desta página enquanto ela estiver aberta.</p>
+      <label>Token de edição do GitHub<input id="senha" type="password" autocomplete="off" placeholder="Token com escrita neste repositório"></label>
+      <div class="auth-actions"><button id="entrar" type="button">Entrar</button></div>
+      <p id="login-mensagem" class="auth-message" role="status" aria-live="polite"></p>
+    </section>
+  </main>
+  <main id="dados-editor" hidden>
+    <div class="session-heading"><h1>Atualizar situação dos objetos</h1><button id="sair" type="button">Sair</button></div>
     <p>Localize o objeto, selecione a nova situação e clique em Salvar. A alteração será publicada para todos os visitantes do mapa.</p>
-    <label>Token de edição do GitHub <input id="senha" type="password" autocomplete="off" placeholder="Token com acesso a este repositório"></label>
-    <p>Use um token com permissão de escrita neste repositório. Ele permanece somente nesta aba e é enviado apenas ao GitHub. Após informar o token, clique em Recarregar lista.</p>
     <div class="filters">
       <label>Buscar quadra, lote ou código<input id="busca" type="search" placeholder="Ex.: 01-40"></label>
       <label>Quadra<select id="quadra"><option value="">Todas</option></select></label>

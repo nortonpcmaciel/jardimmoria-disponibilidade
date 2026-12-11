@@ -2,10 +2,12 @@
 <html lang="pt-BR">
 <head>
   <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Dashboard de vendas — Jardim Moriá</title>
+  <title>Dashboard | Jardim Moriá</title>
+  <link rel="icon" type="image/png" href="images/logo_jardimmoria.png">
   <link rel="stylesheet" href="resources/dashboard.css">
   <link rel="stylesheet" href="resources/dashboard-nav.css">
   <link rel="stylesheet" href="resources/dashboard-cards.css">
+  <link rel="stylesheet" href="resources/auth.css">
 </head>
 <body>
   <header class="topbar">
@@ -15,7 +17,17 @@
       <nav aria-label="Páginas"><a href="index.html">Quadro</a><a href="atualizar.html">Dados</a></nav>
     </details>
   </header>
-  <main>
+  <main id="dashboard-auth" class="auth-panel">
+    <section class="auth-card" aria-labelledby="dashboard-auth-title">
+      <h1 id="dashboard-auth-title">Acesso ao Dashboard</h1>
+      <p>Use o Token de edição do GitHub como senha. Ele permanecerá somente na memória desta página enquanto ela estiver aberta.</p>
+      <label>Token de edição do GitHub<input id="dashboard-senha" type="password" autocomplete="off" placeholder="Token com escrita neste repositório"></label>
+      <div class="auth-actions"><button id="dashboard-entrar" type="button">Entrar</button></div>
+      <p id="dashboard-login-message" class="auth-message" role="status" aria-live="polite"></p>
+    </section>
+  </main>
+  <main id="dashboard-main" hidden>
+    <div class="session-heading"><button id="dashboard-sair" type="button">Sair</button></div>
     <p id="message" role="status" aria-live="polite">Carregando dados publicados…</p>
     <div class="heading"><div><p class="eyebrow">VISÃO COMERCIAL</p><h1>Vendas & Disponibilidade</h1><p>Estoque atual e a evolução das movimentações.</p></div></div>
     <div id="content" hidden>

@@ -13,6 +13,8 @@ test('GitHub Pages: leitura pública, escrita autenticada, acentos e conflitos',
       return { ok: true, json: async () => structuredClone(stored) };
     }
     assert.equal(init.headers.Authorization, 'Bearer teste-token');
+    if (url === 'https://api.github.com/repos/teste/mapa')
+      return { ok: true, json: async () => ({ permissions: { push: true } }) };
     if (init.method === 'PUT') {
       const body = JSON.parse(init.body);
       assert.equal(body.sha, sha);
@@ -26,6 +28,8 @@ test('GitHub Pages: leitura pública, escrita autenticada, acentos e conflitos',
   });
   const publicData = await store.loadPublic();
   assert.equal(publicData.objects.length, 848);
+  assert.equal(await store.authenticate('teste-token'), true);
+  await assert.rejects(store.authenticate(''), /Token/);
   await assert.rejects(store.save({ id: '1', situacao: 'DISPONÍVEL', revision: baseRevision }, '', original.dataset), /token/);
   const updated = await store.save({ id: '1', situacao: 'DISPONÍVEL', revision: baseRevision }, 'teste-token', original.dataset);
   assert.equal(updated.objects[0].SITUACAO, 'DISPONÍVEL');
@@ -53,4 +57,7 @@ test('GitHub Pages: leitura pública, escrita autenticada, acentos e conflitos',
   const concurrent = createStore({ owner: 'teste', repo: 'mapa', branch: 'main', path: 'data/situacoes.json' }, async (_, init) =>
     init.method === 'PUT' ? { ok: false, status: 409 } : { ok: true, json: async () => ({ sha, content: Buffer.from(JSON.stringify(stored)).toString('base64') }) });
   await assert.rejects(concurrent.save({ id: '1', situacao: 'QUITADO', revision: baseRevision + 2 }, 'teste-token', original.dataset), /Outro usuário/);
+  const denied = createStore({ owner: 'teste', repo: 'mapa', branch: 'main', path: 'data/situacoes.json' }, async () =>
+    ({ ok: true, json: async () => ({ permissions: { push: false } }) }));
+  await assert.rejects(denied.authenticate('somente-leitura'), /permissão de escrita/);
 });
