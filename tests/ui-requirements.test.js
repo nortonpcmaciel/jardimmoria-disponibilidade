@@ -93,7 +93,8 @@ test('mapa usa a paleta de situações e marcador frontal dos disponíveis', () 
   assert.match(layers, /prepareFrontMarkers/);
   assert.match(layers, /frontageOverrides/);
   for (const override of [
-    "'05-03': 2", "'05-04': 1", "'05-05': 2", "'05-29': 1",
+    "'05-03': 2", "'05-04': 1", "'05-05': 2", "'05-19': 4",
+    ...Array.from({ length: 11 }, (_, i) => "'05-" + (20 + i) + "': 3"),
     "'06-03': 3", "'06-04': 4", "'06-29': 2", "'06-30': 1"
   ]) assert.match(layers, new RegExp(override));
   for (const lot of ['02-01', '02-19', '04-01', '04-02', '06-31', '06-32', '07-03', '07-04', '07-16', '07-17', '07-29', '07-30']) assert.match(layers, new RegExp(lot));
