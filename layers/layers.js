@@ -19,6 +19,7 @@ var features_JARDIMMORI_1 = format_JARDIMMORI_1.readFeatures(json_JARDIMMORI_1,
 // O marcador é colocado no meio dessa aresta e deslocado para dentro do polígono.
 (function prepareFrontMarkers(features) {
     var frontageOverrides = {
+        '01-22': 1, // Rua Antonio Teixeira dos Santos, alinhada ao lote 21.
         '02-01': 1, '02-02': 1, '02-03': 1, '02-04': 2, '02-05': 1,
         '02-06': 1, '02-07': 1, '02-08': 1, '02-09': 1, '02-10': 1,
         '02-11': 1, '02-12': 1, '02-13': 1, '02-14': 1, '02-15': 1,
